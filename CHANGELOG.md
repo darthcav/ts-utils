@@ -7,6 +7,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Updated the `@logtape/logtape` dependency from 2.4.2 to 2.4.3.
+
 ## [1.0.1] - 2026-11-27
 
 ### Changed
