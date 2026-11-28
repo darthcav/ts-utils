@@ -397,6 +397,9 @@ npm run typecheck
 # Build (compile to JavaScript)
 npm run build
 
+# Build, then check that every package export resolves
+npm run check:exports
+
 # Run tests
 npm test
 
