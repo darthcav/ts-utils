@@ -1,5 +1,8 @@
 # Agent Instructions for `@darthcav/ts-utils`
 
+Also follow the user's personal preferences in `~/.claude/CLAUDE.md` when that file exists; the
+rules in this file take precedence for anything specific to this repository.
+
 ## Commands
 
 - Use Node.js `>=26` and install dependencies with `npm install`.
