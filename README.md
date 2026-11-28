@@ -397,6 +397,9 @@ npm run typecheck
 # Build (compile to JavaScript)
 npm run build
 
+# Build, then check that every package export resolves
+npm run check:exports
+
 # Run tests
 npm test
 
@@ -439,7 +442,7 @@ public/                      # Documentation output (generated)
 
 [node-version]: https://img.shields.io/badge/node-%3E%3D26-orange.svg?style=flat-square
 [node-url]: https://nodejs.org
-[version-image]: https://img.shields.io/badge/version-1.0.1-blue.svg?style=flat-square
+[version-image]: https://img.shields.io/badge/version-1.0.2-blue.svg?style=flat-square
 [ci-badge]: https://github.com/darthcav/ts-utils/actions/workflows/tests.yml/badge.svg
 [coverage-badge]:
     https://codecov.io/github/darthcav/ts-utils/branch/dev/graph/badge.svg?token=RNEPER4KEI

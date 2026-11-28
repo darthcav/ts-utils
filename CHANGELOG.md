@@ -7,6 +7,34 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-11-28
+
+This release updates dependencies and the repository tooling; the library code is unchanged.
+
+### Added
+
+- A `check:exports` script that builds the package, then fails when an `exports` target is missing
+  from `dist/` or an entry point cannot be imported by package name. CI runs it in `tests.yml` and
+  in the `publish.yml` `verify` job, and the README lists it.
+
+### Changed
+
+- `@logtape/logtape` updated from 2.4.2 to 2.4.3.
+- `@biomejs/biome` (2.6.8 → 2.6.9) and `@types/node` (26.6.6 → 26.6.11) dev dependencies updated;
+  `biome.json` references the 2.6.9 schema. The `brace-expansion` transitive dev dependency is
+  updated from 5.0.13 to 5.1.0.
+- `typescript` (6.0.3) is declared as a dev dependency instead of being provided by `typedoc`'s peer
+  dependency.
+- `AGENTS.md` is deduplicated: the architecture section is a file map, the module behavior rules are
+  under "Module Conventions", and it documents `tests.yml`, `gh-pages.yml`, the action pinning
+  policy, and `isolatedDeclarations`. The `exports` check is now required only before committing
+  changes to `src/`, `package.json`, or the tsconfigs.
+
+### Security
+
+- `tests.yml` pins `codecov/codecov-action` to the v7.1.1 commit SHA instead of the `v7` tag, since
+  it runs with `CODECOV_TOKEN`.
+
 ## [1.0.1] - 2026-11-27
 
 ### Changed

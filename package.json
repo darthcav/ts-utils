@@ -1,7 +1,7 @@
 {
     "name": "@darthcav/ts-utils",
     "description": "A collection of utility functions for TypeScript applications and modules",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "author": {
         "name": "darthcav",
         "url": "https://github.com/darthcav"
@@ -39,13 +39,14 @@
         "dist"
     ],
     "dependencies": {
-        "@logtape/logtape": "2.4.2"
+        "@logtape/logtape": "2.4.3"
     },
     "devDependencies": {
-        "@biomejs/biome": "2.6.8",
-        "@types/node": "26.6.6",
+        "@biomejs/biome": "2.6.9",
+        "@types/node": "26.6.11",
         "prettier": "3.10.1",
-        "typedoc": "0.28.20"
+        "typedoc": "0.28.20",
+        "typescript": "6.0.3"
     },
     "repository": {
         "type": "git",
@@ -59,6 +60,7 @@
         "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
         "build": "npm run clean && tsc -p tsconfig.build.json",
         "prepare": "npm run build",
+        "check:exports": "npm run build && node --input-type=module -e \"import p from './package.json' with { type: 'json' }; import { existsSync } from 'node:fs'; for (const [k, t] of Object.entries(p.exports)) { for (const f of Object.values(t)) if (existsSync(f) === false) throw new Error(k + ': ' + f + ' is missing'); await import(p.name + k.slice(1)) } console.log('exports OK')\"",
         "\n===== Typecheck =====": "",
         "typecheck": "tsc --noEmit",
         "\n===== Test =====": "",
