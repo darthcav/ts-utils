@@ -7,6 +7,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-11-29
+
+This release changes only the tests and the agent instructions; the library code is unchanged.
+
+### Changed
+
+- The tests use the library's own functions instead of hand-written stubs: the `monitorMemory` tests
+  spy on the real `getDummyLogger` `getChild` instead of re-implementing it, the "passing noop as
+  flushLogs" test passes the real `noop`, and inline `() => {}` no-ops are replaced with `noop`.
+- `AGENTS.md` no longer repeats what the README and the JSDoc document: the architecture section
+  points to the README's Entry points and Project Structure, and "Module Conventions" names each
+  module's JSDoc as the source of truth and keeps only the rules to preserve. The pre-push checklist
+  now asks to update those rules when one of them changes.
+
 ## [1.0.2] - 2026-11-28
 
 This release updates dependencies and the repository tooling; the library code is unchanged.

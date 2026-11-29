@@ -1,15 +1,13 @@
 import assert from "node:assert/strict"
 import { afterEach, beforeEach, mock, suite, test } from "node:test"
+import { noop } from "../core/noop.ts"
 import { getDummyLogger } from "../loggers/getDummyLogger.ts"
 import { monitorMemory } from "../node/monitorMemory.ts"
 
 await suite("monitorMemory", () => {
     const logger = getDummyLogger()
     const logMock = mock.fn()
-    const getChildMock = mock.fn(
-        (_subcategory: string | readonly string[]) => logger,
-    )
-
+    let getChildMock: ReturnType<typeof mock.method>
     let setIntervalMock: ReturnType<typeof mock.method>
     let clearIntervalMock: ReturnType<typeof mock.method>
     const unrefMock = mock.fn()
@@ -17,10 +15,10 @@ await suite("monitorMemory", () => {
 
     beforeEach(() => {
         logMock.mock.resetCalls()
-        getChildMock.mock.resetCalls()
         unrefMock.mock.resetCalls()
         mock.method(logger, "info", logMock)
-        mock.method(logger, "getChild", getChildMock)
+        // Spies on the real getChild, which returns the same dummy logger.
+        getChildMock = mock.method(logger, "getChild")
         setIntervalMock = mock.method(
             globalThis,
             "setInterval",
@@ -29,7 +27,7 @@ await suite("monitorMemory", () => {
                 return timer
             },
         )
-        clearIntervalMock = mock.method(globalThis, "clearInterval", () => {})
+        clearIntervalMock = mock.method(globalThis, "clearInterval", noop)
     })
 
     afterEach(() => {

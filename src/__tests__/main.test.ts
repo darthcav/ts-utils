@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import process from "node:process"
 import { afterEach, beforeEach, mock, suite, test } from "node:test"
 import { runInNewContext } from "node:vm"
+import { noop } from "../core/noop.ts"
 import { getDummyLogger } from "../loggers/getDummyLogger.ts"
 import {
     type LauncherFunction,
@@ -55,7 +56,7 @@ await suite("main", () => {
     const onMock = mock.fn()
     const exitMock = mock.fn()
     const setIntervalMock = mock.fn((_fn: () => void, _delay: number) => ({
-        unref: () => {},
+        unref: noop,
     }))
     const killMock = mock.fn()
     const offMock = mock.fn()
@@ -377,7 +378,7 @@ await suite("main", () => {
 
     // Untyped callers still using the positional forms removed in 0.11.0.
     for (const [label, legacy] of [
-        ["a launcher function", () => {}],
+        ["a launcher function", noop],
         ["a monitorMemoryHours number", 2],
         ["a defaultInterruptionHandler boolean", false],
         ["null", null],
@@ -452,11 +453,7 @@ await suite("main", () => {
     })
 
     test("the teardown removes every registered handler and stops monitoring", () => {
-        const clearIntervalMock = mock.method(
-            globalThis,
-            "clearInterval",
-            () => {},
-        )
+        const clearIntervalMock = mock.method(globalThis, "clearInterval", noop)
         const teardown = main("test-app", logger, { monitorMemoryHours: 1 })
         const registered = onMock.mock.calls.map((c) => c.arguments)
         assert.equal(registered.length, 4)

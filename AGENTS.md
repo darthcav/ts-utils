@@ -22,28 +22,15 @@ rules in this file take precedence for anything specific to this repository.
 
 ## Architecture
 
-- A small ESM TypeScript utility library. Source lives in `src/` and is compiled to `dist/`. Modules
-  are grouped by domain, and each domain has an `index.ts` entry point exposed as a subpath export;
-  `src/index.ts` is the root entry point and re-exports all of them. The behavioral contracts of the
-  modules are under Module Conventions below.
-    - `src/core/` (`@darthcav/ts-utils/core`): portable helpers that must not import Node.js
-      built-ins or packages at runtime.
-        - `guards.ts`: the `RuntimeObject` and `TypeGuard` types, the `is*` type guards, and the
-          `as*`/`filterByGuard`/`toRuntimeObjectArray` narrowing helpers.
-        - `millisecondsToString.ts` (needs `Intl.DurationFormat` and `Temporal`) and `noop.ts`.
-    - `src/node/` (`@darthcav/ts-utils/node`): Node.js process utilities.
-        - `main.ts`: bootstraps the process and returns a teardown function.
-        - `monitorMemory.ts`: periodic uptime and memory statistics.
-        - `osRelease.ts`: OS name and version detection through a per-platform table; the pure
-          release-file parsers live in `releaseParsers.ts`.
-        - `delays.ts`: the timer delay limit (2³¹ − 1 ms) and its range check, shared by `main.ts`
-          and `monitorMemory.ts`.
-        - `delays.ts`, `releaseParsers.ts`, and the internal exports of `monitorMemory.ts`
-          (`isValidHours`, `HOURS_RANGE`) are not re-exported by the entry point.
-    - `src/loggers/` (`@darthcav/ts-utils/loggers`): `getConsoleLogger.ts` wraps `@logtape/logtape`
-      to configure console logging; `getDummyLogger.ts` provides a no-op logger for tests.
-    - `src/type-testing/` (`@darthcav/ts-utils/type-testing`): the type-level testing helpers, one
-      type per module (e.g. `src/type-testing/Equal.ts`). Types only, no runtime exports.
+- A small ESM TypeScript utility library: source in `src/`, compiled to `dist/`. Modules are grouped
+  by domain (`core`, `node`, `loggers`, `type-testing`); each domain's `index.ts` is a subpath
+  export, and `src/index.ts` re-exports them all. `README.md` (Entry points, Project Structure)
+  lists what each domain contains; the rules for changing the modules are under Module Conventions
+  below.
+- `src/core/` must not import Node.js built-ins or packages at runtime, so it stays portable.
+- Internal modules and exports are not re-exported by the `node` entry point: `src/node/delays.ts`,
+  `src/node/releaseParsers.ts`, and `isValidHours`/`HOURS_RANGE` in `src/node/monitorMemory.ts`.
+- `src/type-testing/` is types only, one type per module (e.g. `src/type-testing/Equal.ts`).
 - TypeDoc generates the documentation from the five entry points into `public/`, with `README.md` as
   the landing page.
 - Packaging is intentionally source-aware: `package.json` publishes `dist/` and `src/`, but excludes
@@ -120,8 +107,8 @@ since they use `src/` directly; CI runs the check too (`tests.yml` and `publish.
 - **Update tests** — if the change adds, removes, or modifies user-visible features, add or update
   tests in `src/__tests__/` to cover the new behavior.
 - **Update documentation** — for the same kind of change, update `README.md` (feature descriptions,
-  usage examples, project structure), the JSDoc, and add an entry under `[Unreleased]` in
-  `CHANGELOG.md`.
+  usage examples, project structure), the JSDoc, the Module Conventions below when one of their
+  rules changes, and add an entry under `[Unreleased]` in `CHANGELOG.md`.
 
 ## Cross-Platform
 
@@ -153,43 +140,30 @@ through literally). Instead of POSIX-only commands (`rm -rf`, `mkdir -p`), use N
 
 ## Module Conventions
 
+Each module's JSDoc is the source of truth for its behavior, and the Usage section of `README.md`
+documents it for users. The rules below must not change by accident:
+
 - `main()`:
-    - Takes its optional settings as a single `MainOptions` object; add new settings there rather
-      than as extra parameters. The positional forms were removed in 0.11.0, and a non-object
-      `options` argument throws a `TypeError` so untyped callers fail loudly.
-    - Logs the startup state, registers the lifecycle and fatal error handlers, optionally starts
-      memory monitoring, runs the optional launcher, and returns a teardown function.
-    - Only one `main()` call can be active at a time; it throws until the returned teardown runs.
-      Tests that call `main()` must run its teardown (e.g. in `afterEach`) before the next call.
-    - Installs `SIGINT` and `SIGTERM` handlers only when `defaultInterruptionHandler` is `true`, but
-      always installs `uncaughtException` and `unhandledRejection` handlers. Preserve that behavior
-      unless a deliberate API change is intended.
-    - On a signal or fatal failure it stops the monitoring, runs the optional `shutdown` function,
-      flushes the logs with `flushLogs`, then exits; the last two steps are bounded by
-      `shutdownTimeoutMs` and `flushTimeoutMs`. The sequence runs once: a second signal or fatal
-      failure during it exits immediately. A failing or timed-out `shutdown` function makes the
-      process exit with status `1`, even after a signal.
-    - `src/__tests__/main-process.test.ts` checks the real exit behavior by running
+    - Settings go in the single `MainOptions` object; add new ones there, not as extra parameters. A
+      non-object `options` argument throws a `TypeError`, so untyped callers of the positional forms
+      removed in 0.11.0 fail loudly.
+    - Only one call can be active at a time. Tests that call `main()` must run the returned teardown
+      (e.g. in `afterEach`) before the next call.
+    - `SIGINT` and `SIGTERM` handlers are installed only when `defaultInterruptionHandler` is
+      `true`; `uncaughtException` and `unhandledRejection` handlers always are. Preserve that unless
+      a deliberate API change is intended.
+    - The shutdown sequence (stop monitoring, `shutdown`, `flushLogs`, exit) runs once, and a
+      failing or timed-out `shutdown` function exits with status `1`, even after a signal.
+      `src/__tests__/main-process.test.ts` checks the real exit behavior by running
       `src/__tests__/fixtures/mainApp.ts` as a child process (signal cases are skipped on Windows).
-- `monitorMemory()` emits periodic uptime and memory statistics using `process.memoryUsage()` and
-  `millisecondsToString()`. It logs memory figures in raw bytes, also as structured properties,
-  unreferences its timer, and returns a stop function. Keep the message text and property names
-  stable unless tests and documentation are updated together.
-- `getConsoleLogger()` configures LogTape globally (with `reset: true`), explicitly silences the
-  `logtape/meta` logger, and returns a category logger (ANSI colors only on color terminals;
-  `FORCE_COLOR` overrides). Be careful not to introduce duplicate or conflicting global logger
-  configuration. Applications that configure LogTape themselves use LogTape's `getLogger` instead
-  and can pass their own `flushLogs` to `main()`.
-- `getDummyLogger()` is synchronous and returns a `Logger`; its single no-op logging method
-  satisfies every logtape overload without casts.
-- `osRelease()`:
-    - Reads `/etc/os-release` (falling back to `/usr/lib/os-release`) on Linux and
-      `/System/Library/CoreServices/SystemVersion.plist` on macOS; on macOS `version` is the product
-      version, never the Darwin kernel version.
-    - Maps Windows kernel versions to human-readable names, distinguishing Windows 11 from Windows
-      10 by NT build number (>= 22000 → Windows 11).
-    - Returns `null` (never throws) on unsupported platforms or when the release file cannot be
-      read.
+- `monitorMemory()`: keep the message text and property names stable unless tests and documentation
+  are updated together.
+- `getConsoleLogger()`: configures LogTape globally (with `reset: true`); do not introduce duplicate
+  or conflicting global logger configuration.
+- `getDummyLogger()`: stays synchronous; its single no-op logging method satisfies every logtape
+  overload without casts.
+- `osRelease()`: never throws; it returns `null` on unsupported platforms or when the release file
+  cannot be read. On macOS, `version` is the product version, never the Darwin kernel version.
 
 ## Testing
 
