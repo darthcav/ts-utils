@@ -191,7 +191,7 @@ await suite("main (shutdown function)", () => {
 
     beforeEach(() => {
         clearIntervalMock.mock.resetCalls()
-        mock.method(globalThis, "setInterval", () => ({ unref: () => {} }))
+        mock.method(globalThis, "setInterval", () => ({ unref: noop }))
         mock.method(globalThis, "clearInterval", clearIntervalMock)
     })
 
@@ -426,7 +426,7 @@ await suite("main (shutdown function)", () => {
     })
 
     test("passing noop as flushLogs skips flushing", async () => {
-        teardowns.push(main("test-app", logger, { flushLogs: () => {} }))
+        teardowns.push(main("test-app", logger, { flushLogs: noop }))
 
         await handlerFor(onMock, "unhandledRejection")(new Error("boom"))
         assert.equal(disposeMock.mock.callCount(), 0)
