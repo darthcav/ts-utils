@@ -39,6 +39,8 @@ This release changes only the repository tooling; the library code is unchanged.
   TypeDoc read `src/`, and `check:exports` builds on its own.
 - `gh-pages.yml` no longer runs `actions/configure-pages`, whose outputs are for site generators;
   TypeDoc writes relative links.
+- `tests.yml` runs actionlint (with shellcheck) on the workflows, from the `rhysd/actionlint` 1.7.12
+  image pinned by digest.
 
 ## [1.0.3] - 2026-11-29
 

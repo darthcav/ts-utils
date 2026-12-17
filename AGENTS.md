@@ -72,14 +72,14 @@ rules in this file take precedence for anything specific to this repository.
 
 ## GitHub Workflows
 
-- `tests.yml` runs on pushes to `dev` and on every PR: lint, typecheck, `npm run doc`, and
-  `npm run check:exports` on Linux; the tests on Linux, Windows, and macOS; and coverage, uploaded
-  to Codecov.
+- `tests.yml` runs on pushes to `dev` and on every PR: lint, actionlint on the workflows, typecheck,
+  `npm run doc`, and `npm run check:exports` on Linux; the tests on Linux, Windows, and macOS; and
+  coverage, uploaded to Codecov.
 - `publish.yml` runs on `v*` tags. Its `verify` job runs without the npm OIDC token: it fails unless
   the tag equals `v` + the `package.json` version, is not a prerelease (`vX.Y.Z-…`), and points to a
   commit on `main`, and unless `CHANGELOG.md` has a dated `## [X.Y.Z] - YYYY-MM-DD` section for the
-  version, then runs the checks of `tests.yml` (lint, typecheck, `npm run doc`, tests, and
-  `npm run check:exports`; keep both lists in step). The `publish` job then installs with
+  version, then runs the checks of `tests.yml` except actionlint (lint, typecheck, `npm run doc`,
+  tests, and `npm run check:exports`; keep both lists in step). The `publish` job then installs with
   `--ignore-scripts`, without the npm cache, in the `npm` environment (add required reviewers to
   that environment so each publish needs approval), and runs
   `npm publish --provenance --access public`.
@@ -92,8 +92,9 @@ rules in this file take precedence for anything specific to this repository.
   fails, and `main` has to be merged into `dev` locally.
 - In workflows, reference the official `actions/*` actions by version tag (e.g.
   `actions/checkout@v7`) and third-party actions by full commit SHA with a version comment (e.g.
-  `codecov/codecov-action@<sha> # v7.1.1`). Install with `npm ci --ignore-scripts`, and set
-  `persist-credentials: false` on checkouts.
+  `codecov/codecov-action@<sha> # v7.1.1`). Reference Docker images by digest with a version comment
+  (e.g. `docker://rhysd/actionlint@sha256:<digest> # 1.7.12`) and bump both by hand. Install with
+  `npm ci --ignore-scripts`, and set `persist-credentials: false` on checkouts.
 
 ## Checks
 
