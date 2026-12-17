@@ -5,14 +5,20 @@ name: Sync main into dev
 on:
   push:
     branches: [ main ]
+  # Retries a sync that failed for a transient reason, e.g. an API outage.
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     name: Merge main into dev
+    # Only this job writes: the merge adds a commit to dev.
+    permissions:
+      contents: write
     steps:
       - name: Merge main into dev
         env:

@@ -7,6 +7,54 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-17
+
+This release updates dependencies and the repository tooling; the library code is unchanged.
+
+### Added
+
+- A Gitleaks pre-commit hook in `.githooks/pre-commit` that scans staged changes. Enable it after
+  cloning with `git config --local core.hooksPath .githooks` (see the README).
+
+### Changed
+
+- `@biomejs/biome` (2.6.9 → 2.6.11), `prettier` (3.10.1 → 3.10.3) and `@types/node` (26.6.11 →
+  26.6.12) dev dependencies updated; `biome.json` references the 2.6.11 schema. The transitive dev
+  dependencies `brace-expansion` (5.1.0 → 5.1.6), `linkify-it` (5.0.2 → 5.0.4) and `markdown-it`
+  (14.3.3 → 14.3.4) are updated too.
+- The `check:exports` logic moved from an inline `node -e` script to `scripts/check-exports.ts`. It
+  now also walks nested and array export conditions, skips subpath patterns, skips the import for
+  types-only entries, and reports every problem instead of stopping at the first.
+- `tsconfig.json` type-checks `scripts/` too, and Biome lints it; `tsconfig.build.json` keeps the
+  build limited to `src/` with `rootDir: "src"`.
+- The lint scripts no longer pass `--ignore-path .gitignore` to Prettier, which already reads
+  `.gitignore` and `.prettierignore` by default; the flag replaced that list, so a `.prettierignore`
+  would have been skipped.
+- `publish.yml` rejects prerelease tags (`vX.Y.Z-…`): it publishes to the `latest` dist-tag only, so
+  a prerelease would have become the default install.
+- `publish.yml` checks that `CHANGELOG.md` has a dated `## [X.Y.Z] - YYYY-MM-DD` section for the
+  tagged version.
+- `publish.yml` also runs `npm run doc` before publishing, so its checks match `tests.yml` and a
+  broken documentation build stops the release instead of only the GitHub Pages deploy.
+- Every workflow job has a `timeout-minutes` limit (15 for the CI and release checks, 10 for the
+  Pages jobs and the publish job, 5 for the `dev` sync) instead of GitHub's 6-hour default.
+- A newer push to the same branch or pull request cancels the older `tests.yml` run.
+- `tests.yml` and `gh-pages.yml` can be started by hand (`workflow_dispatch`): CI on any branch, and
+  a documentation redeploy from `main`.
+- The `test`, `coverage` and Pages jobs no longer run `npm run build --if-present`: the tests and
+  TypeDoc read `src/`, and `check:exports` builds on its own.
+- `gh-pages.yml` no longer runs `actions/configure-pages`, whose outputs are for site generators;
+  TypeDoc writes relative links.
+- `tests.yml` runs actionlint (with shellcheck) on the workflows, from the `rhysd/actionlint` 1.7.12
+  image pinned by digest.
+- `sync-dev.yml` grants `contents: write` to its merge job only, instead of the whole workflow, and
+  can be started by hand to retry a failed sync.
+- Dependabot groups the minor and patch updates of the runtime dependencies (`@logtape/logtape`) in
+  one pull request, as it already did for the development dependencies.
+- CI no longer runs the tests on macOS: the hosted macOS runners hung or queued for too long on
+  almost every run. The tests still run on Linux and Windows; `osRelease()`'s macOS support stays
+  covered by its mocked tests.
+
 ## [1.0.3] - 2026-11-29
 
 This release changes only the tests and the agent instructions; the library code is unchanged.

@@ -6,13 +6,21 @@ on:
   push:
     branches: [ dev ]
   pull_request:
+  # Runs CI on any branch from the Actions tab or with gh workflow run.
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# A newer push to the same branch or pull request cancels the older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       matrix:
         node-version: [ 26.x ]
@@ -27,15 +35,22 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run lint
+      # Checks the workflows beyond their YAML, including expressions and the
+      # run: scripts (with shellcheck). The author's image, pinned by digest:
+      # bump the version and digest by hand.
+      - uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 # 1.7.12
+        with:
+          args: -color
       - run: npm run typecheck
       - run: npm run doc
       - run: npm run check:exports
   test:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-latest, windows-latest, macos-latest ]
+        os: [ ubuntu-latest, windows-latest ]
         node-version: [ 26.x ]
     name: Testing with Node.js ${{ matrix.node-version }} on ${{ matrix.os }}
     defaults:
@@ -51,10 +66,10 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: "npm"
       - run: npm ci --ignore-scripts
-      - run: npm run build --if-present
       - run: npm test
   coverage:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       matrix:
         node-version: [ 26.x ]
@@ -68,7 +83,6 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: "npm"
       - run: npm ci --ignore-scripts
-      - run: npm run build --if-present
       - run: npm run test:coverage:lcov
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:

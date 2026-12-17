@@ -19,6 +19,8 @@ rules in this file take precedence for anything specific to this repository.
   `node --env-file-if-exists=.env.local --experimental-test-module-mocks --test --test-reporter=spec --test-name-pattern="should log startup information" src/__tests__/main.test.ts`
   (drop `--test-name-pattern` to run the whole file).
 - Check the built package with `npm run check:exports` (see Checks below).
+- Enable the Gitleaks pre-commit hook after cloning with
+  `git config --local core.hooksPath .githooks` (see the README); it scans staged changes only.
 
 ## Architecture
 
@@ -53,9 +55,10 @@ rules in this file take precedence for anything specific to this repository.
 
 ### Releases
 
-- Cut manually: bump the version in `package.json`/`package-lock.json`, update `CHANGELOG.md` and
-  the README version badge on `dev`, then merge `dev` into `main` with a `Release vX.Y.Z` commit
-  message, tag `vX.Y.Z`, and push both.
+- Cut manually: bump the version in `package.json`/`package-lock.json`, update `CHANGELOG.md` (a
+  dated `## [X.Y.Z] - YYYY-MM-DD` section, which `publish.yml` checks) and the README version badge
+  on `dev`, then merge `dev` into `main` with a `Release vX.Y.Z` commit message, tag `vX.Y.Z`, and
+  push both.
 - Pushing the tag publishes the package to npm (`publish.yml`, see GitHub Workflows below) — a real,
   public, irreversible action, so don't tag/push a release without the user's explicit go-ahead.
 - After the release, `sync-dev.yml` merges `main` back into `dev`.
@@ -69,34 +72,38 @@ rules in this file take precedence for anything specific to this repository.
 
 ## GitHub Workflows
 
-- `tests.yml` runs on pushes to `dev` and on every PR: lint, typecheck, `npm run doc`, and
-  `npm run check:exports` on Linux; the tests on Linux, Windows, and macOS; and coverage, uploaded
-  to Codecov.
+- `tests.yml` runs on pushes to `dev` and on every PR: lint, actionlint on the workflows, typecheck,
+  `npm run doc`, and `npm run check:exports` on Linux; the tests on Linux and Windows; and coverage,
+  uploaded to Codecov.
 - `publish.yml` runs on `v*` tags. Its `verify` job runs without the npm OIDC token: it fails unless
-  the tag equals `v` + the `package.json` version and points to a commit on `main`, then runs lint,
-  typecheck, tests, and `npm run check:exports`. The `publish` job then installs with
+  the tag equals `v` + the `package.json` version, is not a prerelease (`vX.Y.Z-…`), and points to a
+  commit on `main`, and unless `CHANGELOG.md` has a dated `## [X.Y.Z] - YYYY-MM-DD` section for the
+  version, then runs the checks of `tests.yml` except actionlint (lint, typecheck, `npm run doc`,
+  tests, and `npm run check:exports`; keep both lists in step). The `publish` job then installs with
   `--ignore-scripts`, without the npm cache, in the `npm` environment (add required reviewers to
   that environment so each publish needs approval), and runs
   `npm publish --provenance --access public`.
 - `gh-pages.yml` builds the TypeDoc documentation and deploys it to GitHub Pages on every push to
   `main`.
-- `sync-dev.yml` runs on every push to `main`: it merges `main` into `dev` server-side through the
-  GitHub merges API so `dev` doesn't drift behind the release commit. It deliberately opens no PR,
-  so `tests.yml` doesn't run for the sync (a PR that was merged right away made its `pull_request`
-  CI run race the merge and fail); `main` was already tested on `dev`. On conflicts the workflow
-  fails, and `main` has to be merged into `dev` locally.
+- `sync-dev.yml` runs on every push to `main` (or by hand, to retry): it merges `main` into `dev`
+  server-side through the GitHub merges API so `dev` doesn't drift behind the release commit. It
+  deliberately opens no PR, so `tests.yml` doesn't run for the sync (a PR that was merged right away
+  made its `pull_request` CI run race the merge and fail); `main` was already tested on `dev`. On
+  conflicts the workflow fails, and `main` has to be merged into `dev` locally.
 - In workflows, reference the official `actions/*` actions by version tag (e.g.
   `actions/checkout@v7`) and third-party actions by full commit SHA with a version comment (e.g.
-  `codecov/codecov-action@<sha> # v7.1.1`). Install with `npm ci --ignore-scripts`, and set
-  `persist-credentials: false` on checkouts.
+  `codecov/codecov-action@<sha> # v7.1.1`). Reference Docker images by digest with a version comment
+  (e.g. `docker://rhysd/actionlint@sha256:<digest> # 1.7.12`) and bump both by hand. Install with
+  `npm ci --ignore-scripts`, and set `persist-credentials: false` on checkouts.
 
 ## Checks
 
-### Before committing changes to `src/`, `package.json`, or the tsconfigs
+### Before committing changes to `src/`, `scripts/`, `package.json`, or the tsconfigs
 
-Run `npm run check:exports`. It builds the package, then fails when an export target is missing from
-`dist/` or an entry point cannot be imported by package name. Tests and typecheck can't catch this,
-since they use `src/` directly; CI runs the check too (`tests.yml` and `publish.yml`).
+Run `npm run check:exports`. It builds the package, then runs `scripts/check-exports.ts`, which
+fails when an export target is missing from `dist/` or an entry point cannot be imported by package
+name. Tests and typecheck can't catch this, since they use `src/` directly; CI runs the check too
+(`tests.yml` and `publish.yml`).
 
 ### Before merging or pushing
 
@@ -112,11 +119,12 @@ since they use `src/` directly; CI runs the check too (`tests.yml` and `publish.
 
 ## Cross-Platform
 
-The tests run on Linux, Windows, and macOS in CI (`tests.yml`). In `package.json` scripts, quote
-globs with escaped double quotes (`\"src/**/*.test.ts\"`, not single quotes, which `cmd.exe` passes
-through literally). Instead of POSIX-only commands (`rm -rf`, `mkdir -p`), use Node built-ins via
-`node -e` with single-quoted JS strings (e.g.
-`node -e \"fs.rmSync('dist', { recursive: true, force: true })\"`) rather than adding a package.
+The tests run on Linux and Windows in CI (`tests.yml`); macOS runners are left out because they hang
+too often. In `package.json` scripts, quote globs with escaped double quotes
+(`\"src/**/*.test.ts\"`, not single quotes, which `cmd.exe` passes through literally). Instead of
+POSIX-only commands (`rm -rf`, `mkdir -p`), use Node built-ins via `node -e` with single-quoted JS
+strings (e.g. `node -e \"fs.rmSync('dist', { recursive: true, force: true })\"`) rather than adding
+a package.
 
 ## Code Style
 
