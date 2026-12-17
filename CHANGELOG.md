@@ -28,6 +28,8 @@ This release changes only the repository tooling; the library code is unchanged.
   a prerelease would have become the default install.
 - `publish.yml` checks that `CHANGELOG.md` has a dated `## [X.Y.Z] - YYYY-MM-DD` section for the
   tagged version.
+- `publish.yml` also runs `npm run doc` before publishing, so its checks match `tests.yml` and a
+  broken documentation build stops the release instead of only the GitHub Pages deploy.
 
 ## [1.0.3] - 2026-11-29
 

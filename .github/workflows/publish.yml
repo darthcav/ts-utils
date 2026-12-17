@@ -45,8 +45,10 @@ jobs:
         with:
           node-version: 26.x
       - run: npm ci --ignore-scripts
+      # The checks of tests.yml: keep both lists in step.
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run doc
       - run: npm test
       - run: npm run check:exports
 

@@ -78,9 +78,10 @@ rules in this file take precedence for anything specific to this repository.
 - `publish.yml` runs on `v*` tags. Its `verify` job runs without the npm OIDC token: it fails unless
   the tag equals `v` + the `package.json` version, is not a prerelease (`vX.Y.Z-…`), and points to a
   commit on `main`, and unless `CHANGELOG.md` has a dated `## [X.Y.Z] - YYYY-MM-DD` section for the
-  version, then runs lint, typecheck, tests, and `npm run check:exports`. The `publish` job then
-  installs with `--ignore-scripts`, without the npm cache, in the `npm` environment (add required
-  reviewers to that environment so each publish needs approval), and runs
+  version, then runs the checks of `tests.yml` (lint, typecheck, `npm run doc`, tests, and
+  `npm run check:exports`; keep both lists in step). The `publish` job then installs with
+  `--ignore-scripts`, without the npm cache, in the `npm` environment (add required reviewers to
+  that environment so each publish needs approval), and runs
   `npm publish --provenance --access public`.
 - `gh-pages.yml` builds the TypeDoc documentation and deploys it to GitHub Pages on every push to
   `main`.
