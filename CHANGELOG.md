@@ -7,7 +7,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-This release changes only the repository tooling; the library code is unchanged.
+## [1.0.4] - 2026-12-17
+
+This release updates dependencies and the repository tooling; the library code is unchanged.
 
 ### Added
 
@@ -16,6 +18,10 @@ This release changes only the repository tooling; the library code is unchanged.
 
 ### Changed
 
+- `@biomejs/biome` (2.6.9 → 2.6.11), `prettier` (3.10.1 → 3.10.3) and `@types/node` (26.6.11 →
+  26.6.12) dev dependencies updated; `biome.json` references the 2.6.11 schema. The transitive dev
+  dependencies `brace-expansion` (5.1.0 → 5.1.6), `linkify-it` (5.0.2 → 5.0.4) and `markdown-it`
+  (14.3.3 → 14.3.4) are updated too.
 - The `check:exports` logic moved from an inline `node -e` script to `scripts/check-exports.ts`. It
   now also walks nested and array export conditions, skips subpath patterns, skips the import for
   types-only entries, and reports every problem instead of stopping at the first.
