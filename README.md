@@ -414,6 +414,19 @@ npm run lint:fix
 npm run doc
 ```
 
+### Gitleaks pre-commit hook
+
+Install Gitleaks and ensure it is on the Git client's `PATH`. After cloning, review the tracked hook
+and enable it from the repository root:
+
+```bash
+git config --local core.hooksPath .githooks
+```
+
+If the clone already has hooks or a hook manager, integrate `.githooks/pre-commit` with the existing
+setup instead of changing `core.hooksPath`. The hook scans staged changes only and blocks commits on
+findings or scan errors.
+
 ## Project Structure
 
 ```
@@ -434,6 +447,8 @@ src/
   __tests__/                 # Test files, shared helpers, and child-process fixtures
 scripts/
   check-exports.ts           # Export check run by npm run check:exports
+.githooks/
+  pre-commit                 # Gitleaks scan of staged changes
 dist/                        # Compiled output (generated)
 public/                      # Documentation output (generated)
 ```

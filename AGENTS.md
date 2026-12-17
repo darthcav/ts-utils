@@ -19,6 +19,8 @@ rules in this file take precedence for anything specific to this repository.
   `node --env-file-if-exists=.env.local --experimental-test-module-mocks --test --test-reporter=spec --test-name-pattern="should log startup information" src/__tests__/main.test.ts`
   (drop `--test-name-pattern` to run the whole file).
 - Check the built package with `npm run check:exports` (see Checks below).
+- Enable the Gitleaks pre-commit hook after cloning with
+  `git config --local core.hooksPath .githooks` (see the README); it scans staged changes only.
 
 ## Architecture
 

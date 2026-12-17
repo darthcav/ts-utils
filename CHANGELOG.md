@@ -9,6 +9,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 This release changes only the repository tooling; the library code is unchanged.
 
+### Added
+
+- A Gitleaks pre-commit hook in `.githooks/pre-commit` that scans staged changes. Enable it after
+  cloning with `git config --local core.hooksPath .githooks` (see the README).
+
 ### Changed
 
 - The `check:exports` logic moved from an inline `node -e` script to `scripts/check-exports.ts`. It
