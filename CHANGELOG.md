@@ -41,6 +41,8 @@ This release changes only the repository tooling; the library code is unchanged.
   TypeDoc writes relative links.
 - `tests.yml` runs actionlint (with shellcheck) on the workflows, from the `rhysd/actionlint` 1.7.12
   image pinned by digest.
+- `sync-dev.yml` grants `contents: write` to its merge job only, instead of the whole workflow, and
+  can be started by hand to retry a failed sync.
 
 ## [1.0.3] - 2026-11-29
 
