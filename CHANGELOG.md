@@ -43,6 +43,8 @@ This release changes only the repository tooling; the library code is unchanged.
   image pinned by digest.
 - `sync-dev.yml` grants `contents: write` to its merge job only, instead of the whole workflow, and
   can be started by hand to retry a failed sync.
+- Dependabot groups the minor and patch updates of the runtime dependencies (`@logtape/logtape`) in
+  one pull request, as it already did for the development dependencies.
 
 ## [1.0.3] - 2026-11-29
 
