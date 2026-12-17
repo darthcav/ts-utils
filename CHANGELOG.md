@@ -32,6 +32,7 @@ This release changes only the repository tooling; the library code is unchanged.
   broken documentation build stops the release instead of only the GitHub Pages deploy.
 - Every workflow job has a `timeout-minutes` limit (15 for the CI and release checks, 10 for the
   Pages jobs and the publish job, 5 for the `dev` sync) instead of GitHub's 6-hour default.
+- A newer push to the same branch or pull request cancels the older `tests.yml` run.
 
 ## [1.0.3] - 2026-11-29
 
