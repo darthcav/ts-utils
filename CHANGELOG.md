@@ -37,6 +37,8 @@ This release changes only the repository tooling; the library code is unchanged.
   a documentation redeploy from `main`.
 - The `test`, `coverage` and Pages jobs no longer run `npm run build --if-present`: the tests and
   TypeDoc read `src/`, and `check:exports` builds on its own.
+- `gh-pages.yml` no longer runs `actions/configure-pages`, whose outputs are for site generators;
+  TypeDoc writes relative links.
 
 ## [1.0.3] - 2026-11-29
 
