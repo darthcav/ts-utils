@@ -42,9 +42,9 @@
         "@logtape/logtape": "2.4.3"
     },
     "devDependencies": {
-        "@biomejs/biome": "2.6.9",
-        "@types/node": "26.6.11",
-        "prettier": "3.10.1",
+        "@biomejs/biome": "2.6.11",
+        "@types/node": "26.6.12",
+        "prettier": "3.10.3",
         "typedoc": "0.28.20",
         "typescript": "6.0.3"
     },
