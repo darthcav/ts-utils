@@ -16,6 +16,9 @@ This release changes only the repository tooling; the library code is unchanged.
   types-only entries, and reports every problem instead of stopping at the first.
 - `tsconfig.json` type-checks `scripts/` too, and Biome lints it; `tsconfig.build.json` keeps the
   build limited to `src/` with `rootDir: "src"`.
+- The lint scripts no longer pass `--ignore-path .gitignore` to Prettier, which already reads
+  `.gitignore` and `.prettierignore` by default; the flag replaced that list, so a `.prettierignore`
+  would have been skipped.
 
 ## [1.0.3] - 2026-11-29
 
