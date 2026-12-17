@@ -73,8 +73,8 @@ rules in this file take precedence for anything specific to this repository.
 ## GitHub Workflows
 
 - `tests.yml` runs on pushes to `dev` and on every PR: lint, actionlint on the workflows, typecheck,
-  `npm run doc`, and `npm run check:exports` on Linux; the tests on Linux, Windows, and macOS; and
-  coverage, uploaded to Codecov.
+  `npm run doc`, and `npm run check:exports` on Linux; the tests on Linux and Windows; and coverage,
+  uploaded to Codecov.
 - `publish.yml` runs on `v*` tags. Its `verify` job runs without the npm OIDC token: it fails unless
   the tag equals `v` + the `package.json` version, is not a prerelease (`vX.Y.Z-…`), and points to a
   commit on `main`, and unless `CHANGELOG.md` has a dated `## [X.Y.Z] - YYYY-MM-DD` section for the
@@ -119,11 +119,12 @@ name. Tests and typecheck can't catch this, since they use `src/` directly; CI r
 
 ## Cross-Platform
 
-The tests run on Linux, Windows, and macOS in CI (`tests.yml`). In `package.json` scripts, quote
-globs with escaped double quotes (`\"src/**/*.test.ts\"`, not single quotes, which `cmd.exe` passes
-through literally). Instead of POSIX-only commands (`rm -rf`, `mkdir -p`), use Node built-ins via
-`node -e` with single-quoted JS strings (e.g.
-`node -e \"fs.rmSync('dist', { recursive: true, force: true })\"`) rather than adding a package.
+The tests run on Linux and Windows in CI (`tests.yml`); macOS runners are left out because they hang
+too often. In `package.json` scripts, quote globs with escaped double quotes
+(`\"src/**/*.test.ts\"`, not single quotes, which `cmd.exe` passes through literally). Instead of
+POSIX-only commands (`rm -rf`, `mkdir -p`), use Node built-ins via `node -e` with single-quoted JS
+strings (e.g. `node -e \"fs.rmSync('dist', { recursive: true, force: true })\"`) rather than adding
+a package.
 
 ## Code Style
 

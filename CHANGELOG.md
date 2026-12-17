@@ -45,6 +45,9 @@ This release changes only the repository tooling; the library code is unchanged.
   can be started by hand to retry a failed sync.
 - Dependabot groups the minor and patch updates of the runtime dependencies (`@logtape/logtape`) in
   one pull request, as it already did for the development dependencies.
+- CI no longer runs the tests on macOS: the hosted macOS runners hung or queued for too long on
+  almost every run. The tests still run on Linux and Windows; `osRelease()`'s macOS support stays
+  covered by its mocked tests.
 
 ## [1.0.3] - 2026-11-29
 
