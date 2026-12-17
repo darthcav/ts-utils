@@ -90,9 +90,10 @@ rules in this file take precedence for anything specific to this repository.
   so `tests.yml` doesn't run for the sync (a PR that was merged right away made its `pull_request`
   CI run race the merge and fail); `main` was already tested on `dev`. On conflicts the workflow
   fails, and `main` has to be merged into `dev` locally.
-- In workflows, reference actions by major version tag (e.g. `actions/checkout@v7`,
-  `codecov/codecov-action@v7`). Reference Docker images by digest with a version comment (e.g.
-  `docker://rhysd/actionlint@sha256:<digest> # 1.7.12`) and bump both by hand. Install with
+- In workflows, reference the official `actions/*` actions by version tag (e.g.
+  `actions/checkout@v7`) and third-party actions by full commit SHA with a version comment (e.g.
+  `codecov/codecov-action@<sha> # v7.1.1`). Reference Docker images by digest with a version comment
+  (e.g. `docker://rhysd/actionlint@sha256:<digest> # 1.7.12`) and bump both by hand. Install with
   `npm ci --ignore-scripts`, and set `persist-credentials: false` on checkouts.
 
 ## Checks
