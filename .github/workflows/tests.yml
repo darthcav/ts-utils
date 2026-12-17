@@ -13,6 +13,7 @@ permissions:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       matrix:
         node-version: [ 26.x ]
@@ -32,6 +33,7 @@ jobs:
       - run: npm run check:exports
   test:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -55,6 +57,7 @@ jobs:
       - run: npm test
   coverage:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       matrix:
         node-version: [ 26.x ]

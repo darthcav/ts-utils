@@ -12,6 +12,7 @@ jobs:
   # Runs the release gates without the npm OIDC token, so lint/test tooling never sees it.
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     name: Verify release
     steps:
       - uses: actions/checkout@v7
@@ -55,6 +56,7 @@ jobs:
   publish:
     needs: verify
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     name: Publish to NPM
     # Add required reviewers to this environment (Settings → Environments → npm)
     # so every publish needs a manual approval.
