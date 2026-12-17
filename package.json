@@ -42,9 +42,9 @@
         "@logtape/logtape": "2.4.3"
     },
     "devDependencies": {
-        "@biomejs/biome": "2.6.9",
-        "@types/node": "26.6.11",
-        "prettier": "3.10.1",
+        "@biomejs/biome": "2.6.11",
+        "@types/node": "26.6.12",
+        "prettier": "3.10.3",
         "typedoc": "0.28.20",
         "typescript": "6.0.3"
     },
@@ -60,7 +60,7 @@
         "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
         "build": "npm run clean && tsc -p tsconfig.build.json",
         "prepare": "npm run build",
-        "check:exports": "npm run build && node --input-type=module -e \"import p from './package.json' with { type: 'json' }; import { existsSync } from 'node:fs'; for (const [k, t] of Object.entries(p.exports)) { for (const f of Object.values(t)) if (existsSync(f) === false) throw new Error(k + ': ' + f + ' is missing'); await import(p.name + k.slice(1)) } console.log('exports OK')\"",
+        "check:exports": "npm run build && node scripts/check-exports.ts",
         "\n===== Typecheck =====": "",
         "typecheck": "tsc --noEmit",
         "\n===== Test =====": "",
@@ -68,8 +68,8 @@
         "test:coverage": "node --env-file-if-exists=.env.local --experimental-test-module-mocks --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-exclude=\"src/__tests__/**\" --test \"src/**/*.test.ts\"",
         "test:coverage:lcov": "node -e \"fs.mkdirSync('coverage', { recursive: true })\" && node --env-file-if-exists=.env.local --experimental-test-module-mocks --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-exclude=\"src/__tests__/**\" --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-reporter-destination=stdout --test \"src/**/*.test.ts\"",
         "\n===== Linter =====": "",
-        "lint": "biome check . && prettier --check \"**/*.md\" --ignore-path .gitignore",
-        "lint:fix": "biome check --write . && prettier --write \"**/*.md\" --ignore-path .gitignore",
+        "lint": "biome check . && prettier --check \"**/*.md\"",
+        "lint:fix": "biome check --write . && prettier --write \"**/*.md\"",
         "\n===== TypeDoc =====": "",
         "doc": "typedoc --tsconfig tsconfig.json"
     }

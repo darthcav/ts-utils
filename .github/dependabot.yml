@@ -6,6 +6,11 @@ updates:
       interval: monthly
     target-branch: dev
     groups:
+      production-dependencies:
+        dependency-type: production
+        update-types:
+          - minor
+          - patch
       dev-dependencies:
         dependency-type: development
         update-types:
