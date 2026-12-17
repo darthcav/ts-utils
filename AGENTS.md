@@ -55,9 +55,10 @@ rules in this file take precedence for anything specific to this repository.
 
 ### Releases
 
-- Cut manually: bump the version in `package.json`/`package-lock.json`, update `CHANGELOG.md` and
-  the README version badge on `dev`, then merge `dev` into `main` with a `Release vX.Y.Z` commit
-  message, tag `vX.Y.Z`, and push both.
+- Cut manually: bump the version in `package.json`/`package-lock.json`, update `CHANGELOG.md` (a
+  dated `## [X.Y.Z] - YYYY-MM-DD` section, which `publish.yml` checks) and the README version badge
+  on `dev`, then merge `dev` into `main` with a `Release vX.Y.Z` commit message, tag `vX.Y.Z`, and
+  push both.
 - Pushing the tag publishes the package to npm (`publish.yml`, see GitHub Workflows below) — a real,
   public, irreversible action, so don't tag/push a release without the user's explicit go-ahead.
 - After the release, `sync-dev.yml` merges `main` back into `dev`.
@@ -76,9 +77,10 @@ rules in this file take precedence for anything specific to this repository.
   to Codecov.
 - `publish.yml` runs on `v*` tags. Its `verify` job runs without the npm OIDC token: it fails unless
   the tag equals `v` + the `package.json` version, is not a prerelease (`vX.Y.Z-…`), and points to a
-  commit on `main`, then runs lint, typecheck, tests, and `npm run check:exports`. The `publish` job
-  then installs with `--ignore-scripts`, without the npm cache, in the `npm` environment (add
-  required reviewers to that environment so each publish needs approval), and runs
+  commit on `main`, and unless `CHANGELOG.md` has a dated `## [X.Y.Z] - YYYY-MM-DD` section for the
+  version, then runs lint, typecheck, tests, and `npm run check:exports`. The `publish` job then
+  installs with `--ignore-scripts`, without the npm cache, in the `npm` environment (add required
+  reviewers to that environment so each publish needs approval), and runs
   `npm publish --provenance --access public`.
 - `gh-pages.yml` builds the TypeDoc documentation and deploys it to GitHub Pages on every push to
   `main`.

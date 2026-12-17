@@ -26,6 +26,8 @@ This release changes only the repository tooling; the library code is unchanged.
   would have been skipped.
 - `publish.yml` rejects prerelease tags (`vX.Y.Z-…`): it publishes to the `latest` dist-tag only, so
   a prerelease would have become the default install.
+- `publish.yml` checks that `CHANGELOG.md` has a dated `## [X.Y.Z] - YYYY-MM-DD` section for the
+  tagged version.
 
 ## [1.0.3] - 2026-11-29
 
