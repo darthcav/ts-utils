@@ -6,6 +6,8 @@ on:
   push:
     branches: [ dev ]
   pull_request:
+  # Runs CI on any branch from the Actions tab or with gh workflow run.
+  workflow_dispatch:
 
 permissions:
   contents: read
