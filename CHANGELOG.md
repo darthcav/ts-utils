@@ -41,6 +41,8 @@ This release changes only the repository tooling; the library code is unchanged.
   TypeDoc writes relative links.
 - `tests.yml` runs actionlint (with shellcheck) on the workflows, from the `rhysd/actionlint` 1.7.12
   image pinned by digest.
+- `tests.yml` references `codecov/codecov-action` by its `v7` tag instead of a commit SHA, like the
+  official actions.
 
 ## [1.0.3] - 2026-11-29
 
