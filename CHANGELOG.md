@@ -35,6 +35,8 @@ This release changes only the repository tooling; the library code is unchanged.
 - A newer push to the same branch or pull request cancels the older `tests.yml` run.
 - `tests.yml` and `gh-pages.yml` can be started by hand (`workflow_dispatch`): CI on any branch, and
   a documentation redeploy from `main`.
+- The `test`, `coverage` and Pages jobs no longer run `npm run build --if-present`: the tests and
+  TypeDoc read `src/`, and `check:exports` builds on its own.
 
 ## [1.0.3] - 2026-11-29
 

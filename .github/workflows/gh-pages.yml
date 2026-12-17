@@ -28,7 +28,6 @@ jobs:
           node-version: 26.x
           cache: "npm"
       - run: npm ci --ignore-scripts
-      - run: npm run build --if-present
       - run: npm run doc
       - run: cp LICENSE ./public/LICENSE
       - uses: actions/configure-pages@v6
