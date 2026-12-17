@@ -18,11 +18,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Check the tag matches package.json and is on main
+      - name: Check the tag matches package.json, is not a prerelease, and is on main
         run: |
           EXPECTED="v$(node -p "require('./package.json').version")"
           if [ "$GITHUB_REF_NAME" != "$EXPECTED" ]; then
             echo "::error::Tag $GITHUB_REF_NAME does not match package.json version ($EXPECTED)."
+            exit 1
+          fi
+          if [[ "$EXPECTED" == *-* ]]; then
+            echo "::error::$EXPECTED is a prerelease. This workflow publishes to the latest dist-tag only; publish prereleases with --tag next."
             exit 1
           fi
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then

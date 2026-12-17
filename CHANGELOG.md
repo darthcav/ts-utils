@@ -24,6 +24,8 @@ This release changes only the repository tooling; the library code is unchanged.
 - The lint scripts no longer pass `--ignore-path .gitignore` to Prettier, which already reads
   `.gitignore` and `.prettierignore` by default; the flag replaced that list, so a `.prettierignore`
   would have been skipped.
+- `publish.yml` rejects prerelease tags (`vX.Y.Z-…`): it publishes to the `latest` dist-tag only, so
+  a prerelease would have become the default install.
 
 ## [1.0.3] - 2026-11-29
 
