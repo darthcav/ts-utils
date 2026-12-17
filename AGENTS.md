@@ -92,11 +92,12 @@ rules in this file take precedence for anything specific to this repository.
 
 ## Checks
 
-### Before committing changes to `src/`, `package.json`, or the tsconfigs
+### Before committing changes to `src/`, `scripts/`, `package.json`, or the tsconfigs
 
-Run `npm run check:exports`. It builds the package, then fails when an export target is missing from
-`dist/` or an entry point cannot be imported by package name. Tests and typecheck can't catch this,
-since they use `src/` directly; CI runs the check too (`tests.yml` and `publish.yml`).
+Run `npm run check:exports`. It builds the package, then runs `scripts/check-exports.ts`, which
+fails when an export target is missing from `dist/` or an entry point cannot be imported by package
+name. Tests and typecheck can't catch this, since they use `src/` directly; CI runs the check too
+(`tests.yml` and `publish.yml`).
 
 ### Before merging or pushing
 

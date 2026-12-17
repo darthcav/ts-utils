@@ -432,6 +432,8 @@ src/
   loggers/                   # @darthcav/ts-utils/loggers (LogTape helpers)
   type-testing/              # @darthcav/ts-utils/type-testing (type-level assertions)
   __tests__/                 # Test files, shared helpers, and child-process fixtures
+scripts/
+  check-exports.ts           # Export check run by npm run check:exports
 dist/                        # Compiled output (generated)
 public/                      # Documentation output (generated)
 ```

@@ -7,6 +7,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+This release changes only the repository tooling; the library code is unchanged.
+
+### Changed
+
+- The `check:exports` logic moved from an inline `node -e` script to `scripts/check-exports.ts`. It
+  now also walks nested and array export conditions, skips subpath patterns, skips the import for
+  types-only entries, and reports every problem instead of stopping at the first.
+- `tsconfig.json` type-checks `scripts/` too, and Biome lints it; `tsconfig.build.json` keeps the
+  build limited to `src/` with `rootDir: "src"`.
+
 ## [1.0.3] - 2026-11-29
 
 This release changes only the tests and the agent instructions; the library code is unchanged.
