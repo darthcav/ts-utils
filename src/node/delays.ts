@@ -2,7 +2,7 @@ import { isFiniteNumber } from "../core/guards.ts"
 
 /**
  * Longest delay `setTimeout` and `setInterval` support (2³¹ − 1 ms, about
- * 596.5 hours). Node.js silently replaces larger delays with 1 ms.
+ * 596.52 hours). Node.js silently replaces larger delays with 1 ms.
  */
 export const MAX_DELAY_MS = 2_147_483_647
 

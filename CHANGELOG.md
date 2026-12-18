@@ -14,6 +14,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   seconds (`2 ** 53 * 1000` ms), the longest duration `Temporal.Duration` supports, instead of
   letting Temporal's raw `RangeError: Temporal error: …` escape. The JSDoc and README document the
   bound.
+- The `RangeError` messages of `monitorMemory` (`hours`) and `main` (`monitorMemoryHours`) state the
+  valid range readably, as `between 1/60 (1 minute) and about 596.52 (2^31 - 1 ms)`, instead of
+  `between 0.016666666666666666 and 596.5232352777778 (…)`.
 
 ## [1.0.4] - 2026-12-17
 

@@ -97,7 +97,7 @@ const logger = await getConsoleLogger("my-app", "debug")
 
 Starts a periodic interval that logs process uptime and memory usage (in bytes) through a
 `"monitorMemory"` child category of the given logger. The interval defaults to every 24 hours and
-must be between one minute (`1 / 60`) and about 596.5 hours (2³¹ − 1 ms, the longest delay
+must be between one minute (`1 / 60`) and about 596.52 hours (2³¹ − 1 ms, the longest delay
 `setInterval` supports); anything outside that range throws a `RangeError`.
 
 It returns a function that stops the monitoring. The timer is unreferenced, so monitoring alone does
