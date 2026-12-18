@@ -12,7 +12,9 @@ import { parseOsRelease, parsePlistStrings } from "./releaseParsers.ts"
  *   `ID_LIKE`).
  * - On macOS, the string keys of
  *   `/System/Library/CoreServices/SystemVersion.plist` (e.g. `ProductName`,
- *   `ProductVersion`, `ProductBuildVersion`).
+ *   `ProductVersion`, `ProductBuildVersion`). Keys named like an
+ *   `Object.prototype` member (e.g. `constructor`) are skipped, so they
+ *   cannot shadow inherited properties.
  */
 export type OsRelease = {
     /** Human-readable OS name, e.g. `"Ubuntu"`, `"macOS"`, or `"Windows 11"`. */

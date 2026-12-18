@@ -1,13 +1,14 @@
 {
     "name": "@darthcav/ts-utils",
     "description": "A collection of utility functions for TypeScript applications and modules",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "author": {
         "name": "darthcav",
         "url": "https://github.com/darthcav"
     },
     "license": "Apache-2.0",
     "type": "module",
+    "sideEffects": false,
     "publishConfig": {
         "access": "public"
     },

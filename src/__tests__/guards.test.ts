@@ -70,6 +70,9 @@ const NOT_PLAIN_OBJECTS: readonly unknown[] = [
     new Uint8Array(1),
     new String("boxed"),
     await import("../core/noop.ts"),
+    // Object literals are rejected too when they carry these symbols.
+    { [Symbol.toStringTag]: "x" },
+    { *[Symbol.iterator]() {} },
     () => {},
     null,
     undefined,

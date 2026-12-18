@@ -14,7 +14,10 @@ export type RuntimeObject = Record<string, unknown>
  * Plain objects are object literals, `JSON.parse` results, and
  * `Object.create(null)` objects, including those from another realm (e.g. a
  * `node:vm` context). Arrays, class instances, and built-ins such as `Date`,
- * `Map`, `Set`, `RegExp`, or module namespace objects are rejected.
+ * `Map`, `Set`, `RegExp`, or module namespace objects are rejected. Any
+ * object with a `Symbol.toStringTag` or `Symbol.iterator` property is
+ * rejected as well, even an object literal such as
+ * `{ [Symbol.toStringTag]: "x" }`.
  *
  * The check is shallow and keys are not sanitized: an own `__proto__` or
  * `constructor` key (as `JSON.parse` can produce from untrusted input) is kept.

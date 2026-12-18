@@ -7,6 +7,30 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-18
+
+This release tightens input validation and clarifies error messages and documentation; no API is
+added or removed.
+
+### Changed
+
+- `millisecondsToString` now throws its own `RangeError`
+  ("`"ms" must be a finite number whose magnitude is below 2^53 seconds …`") when `|ms|` reaches 2⁵³
+  seconds (`2 ** 53 * 1000` ms), the longest duration `Temporal.Duration` supports, instead of
+  letting Temporal's raw `RangeError: Temporal error: …` escape. The JSDoc and README document the
+  bound.
+- The `RangeError` messages of `monitorMemory` (`hours`) and `main` (`monitorMemoryHours`) state the
+  valid range readably, as `between 1/60 (1 minute) and about 596.52 (2^31 - 1 ms)`, instead of
+  `between 0.016666666666666666 and 596.5232352777778 (…)`.
+- The `isRuntimeObject` JSDoc and the README state that any object with a `Symbol.toStringTag` or
+  `Symbol.iterator` property is rejected, even an object literal; tests pin it. The behavior is
+  unchanged.
+- `osRelease()` on macOS now skips plist keys named like an `Object.prototype` member (e.g.
+  `constructor`, `hasOwnProperty`, `toString`), which previously shadowed the inherited properties
+  on the returned object. `SystemVersion.plist` has no such keys, so real results are unchanged.
+- `package.json` declares `"sideEffects": false`, so bundlers can drop the utilities a consumer does
+  not import.
+
 ## [1.0.4] - 2026-12-17
 
 This release updates dependencies and the repository tooling; the library code is unchanged.

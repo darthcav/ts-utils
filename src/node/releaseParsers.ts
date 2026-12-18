@@ -10,7 +10,12 @@ const OS_RELEASE_KEY = /^[A-Z][A-Z0-9_]*$/
 /** A `<key>…</key>` followed by a `<string>…</string>` value in a plist. */
 const PLIST_STRING_ENTRY = /<key>([^<]*)<\/key>\s*<string>([^<]*)<\/string>/g
 
-/** Valid plist keys to copy; this also rules out keys such as `__proto__`. */
+/**
+ * Valid plist keys to copy; this also rules out keys such as `__proto__`.
+ * Keys named like an `Object.prototype` member (e.g. `constructor`) are
+ * skipped separately, so they cannot shadow inherited properties once
+ * `osRelease()` copies the keys into a normal object.
+ */
 const PLIST_KEY = /^[A-Za-z][A-Za-z0-9_]*$/
 
 /** The predefined XML entities. */
@@ -93,7 +98,8 @@ export function parseOsRelease(content: string): Record<string, string> {
 
 /**
  * Parses the `<string>` entries of an XML property list into a
- * null-prototype record, skipping other value types and invalid keys.
+ * null-prototype record, skipping other value types, invalid keys, and keys
+ * named like an `Object.prototype` member.
  */
 export function parsePlistStrings(content: string): Record<string, string> {
     const raw: Record<string, string> = Object.create(null)
@@ -101,7 +107,7 @@ export function parsePlistStrings(content: string): Record<string, string> {
         PLIST_STRING_ENTRY,
     )) {
         const key = decodeXml(rawKey.trim())
-        if (PLIST_KEY.test(key)) {
+        if (PLIST_KEY.test(key) && !(key in Object.prototype)) {
             raw[key] = decodeXml(value.trim())
         }
     }
