@@ -87,7 +87,7 @@ await suite("parsePlistStrings", () => {
         )
     })
 
-    test("skips non-string values and keys that are not identifiers", () => {
+    test("skips non-string values, keys that are not identifiers, and Object.prototype member names", () => {
         const raw = parsePlistStrings(
             plist(`<key>ProductVersion</key>
 <string>15.1</string>
@@ -98,15 +98,16 @@ await suite("parsePlistStrings", () => {
 <key>__proto__</key>
 <string>polluted</string>
 <key>constructor</key>
-<string>kept as data</string>
+<string>skipped</string>
+<key>hasOwnProperty</key>
+<string>skipped</string>
+<key>toString</key>
+<string>skipped</string>
 <key>has space</key>
 <string>skipped</string>`),
         )
         assert.equal(Object.getPrototypeOf(raw), null)
-        assert.deepEqual(
-            { ...raw },
-            { ProductVersion: "15.1", constructor: "kept as data" },
-        )
+        assert.deepEqual({ ...raw }, { ProductVersion: "15.1" })
         assert.equal(({} as Record<string, unknown>)["polluted"], undefined)
     })
 })

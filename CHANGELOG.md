@@ -20,6 +20,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The `isRuntimeObject` JSDoc and the README state that any object with a `Symbol.toStringTag` or
   `Symbol.iterator` property is rejected, even an object literal; tests pin it. The behavior is
   unchanged.
+- `osRelease()` on macOS now skips plist keys named like an `Object.prototype` member (e.g.
+  `constructor`, `hasOwnProperty`, `toString`), which previously shadowed the inherited properties
+  on the returned object. `SystemVersion.plist` has no such keys, so real results are unchanged.
 
 ## [1.0.4] - 2026-12-17
 

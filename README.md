@@ -224,7 +224,8 @@ unsupported platforms or when the release file cannot be read. The normalized fi
 - On macOS, the data comes from `/System/Library/CoreServices/SystemVersion.plist`: `name` is the
   product name (`"macOS"`) and `version` the product version (e.g. `"15.1"`) — never the Darwin
   kernel version, which `os.release()` returns. The string keys of the file (e.g.
-  `ProductBuildVersion`) are also accessible by string index.
+  `ProductBuildVersion`) are also accessible by string index; keys named like an `Object.prototype`
+  member (such as `constructor`) are skipped, so they cannot shadow inherited properties.
 - On Windows, `version` is the kernel version and `name` tells Windows 11 from Windows 10 by build
   number.
 
