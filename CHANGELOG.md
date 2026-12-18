@@ -7,6 +7,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-18
+
+This release tightens input validation and clarifies error messages and documentation; no API is
+added or removed.
+
 ### Changed
 
 - `millisecondsToString` now throws its own `RangeError`
