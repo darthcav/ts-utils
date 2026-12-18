@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { mock, suite, test } from "node:test"
-import { fakeReadFileSync, type MockedFiles } from "./helpers.ts"
+import { fakeReadFileSync, type MockedFiles, plist } from "./helpers.ts"
 
 const PLIST_FILE = "/System/Library/CoreServices/SystemVersion.plist"
 
@@ -20,18 +20,6 @@ mock.module("node:fs", {
 })
 
 const { osRelease } = await import("../node/osRelease.ts")
-
-/** Wraps `<key>`/value entries in a property list document. */
-const plist = (
-    entries: string,
-): string => `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-${entries}
-</dict>
-</plist>
-`
 
 /** SystemVersion.plist as shipped with macOS 15.1. */
 const SEQUOIA = plist(`	<key>BuildID</key>

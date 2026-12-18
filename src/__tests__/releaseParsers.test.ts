@@ -1,10 +1,7 @@
 import assert from "node:assert/strict"
 import { suite, test } from "node:test"
 import { parseOsRelease, parsePlistStrings } from "../node/releaseParsers.ts"
-
-/** Wraps `<key>`/value entries in a property list document. */
-const plist = (entries: string): string =>
-    `<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0">\n<dict>\n${entries}\n</dict>\n</plist>\n`
+import { plist } from "./helpers.ts"
 
 await suite("parseOsRelease", () => {
     test("skips comments, blank lines, and lines without '='", () => {
