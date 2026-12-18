@@ -5,6 +5,12 @@
  */
 const MAX_CACHED_FORMATTERS = 64
 
+/**
+ * Exclusive upper bound of `|ms|`: `Temporal.Duration` rejects durations of
+ * 2⁵³ seconds or more.
+ */
+const MAX_ABS_MS = 2 ** 53 * 1_000
+
 const durationFormatters = new Map<string, Intl.DurationFormat>()
 
 function getDurationFormatter(locale: string): Intl.DurationFormat {
@@ -42,12 +48,14 @@ function getDurationFormatter(locale: string): Intl.DurationFormat {
  * empty string. Negative durations are formatted from their magnitude and
  * prefixed with `"-"` (e.g. `-90_000` → `"-1m 30s"`).
  *
- * @param ms - Duration in milliseconds. Must be a finite number.
+ * @param ms - Duration in milliseconds. Must be a finite number whose
+ *   magnitude is below 2⁵³ seconds (`2 ** 53 * 1000` ms, about 285 million
+ *   years), the longest duration `Temporal.Duration` supports.
  * @param locale - BCP 47 locale tag passed to `Intl.DurationFormat`. Defaults
  *   to `"en"`.
  * @returns A formatted duration string.
  * @throws {RangeError} If `ms` is not finite (`NaN`, `Infinity`, `-Infinity`)
- *   or `locale` is not a valid BCP 47 language tag.
+ *   or out of that range, or `locale` is not a valid BCP 47 language tag.
  *
  * @example
  * ```ts
@@ -60,9 +68,9 @@ function getDurationFormatter(locale: string): Intl.DurationFormat {
  * ```
  */
 export function millisecondsToString(ms: number, locale = "en"): string {
-    if (!Number.isFinite(ms)) {
+    if (!Number.isFinite(ms) || Math.abs(ms) >= MAX_ABS_MS) {
         throw new RangeError(
-            `millisecondsToString: "ms" must be a finite number, received ${ms}`,
+            `millisecondsToString: "ms" must be a finite number whose magnitude is below 2^53 seconds (${MAX_ABS_MS} ms), received ${ms}`,
         )
     }
 

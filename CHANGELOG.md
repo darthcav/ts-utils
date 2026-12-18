@@ -7,6 +7,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- `millisecondsToString` now throws its own `RangeError`
+  ("`"ms" must be a finite number whose magnitude is below 2^53 seconds …`") when `|ms|` reaches 2⁵³
+  seconds (`2 ** 53 * 1000` ms), the longest duration `Temporal.Duration` supports, instead of
+  letting Temporal's raw `RangeError: Temporal error: …` escape. The JSDoc and README document the
+  bound.
+
 ## [1.0.4] - 2026-12-17
 
 This release updates dependencies and the repository tooling; the library code is unchanged.

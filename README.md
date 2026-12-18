@@ -123,7 +123,8 @@ Milliseconds are shown as their own integer component (fractional inputs are rou
 millisecond), and any zero-valued components are omitted — so a zero-millisecond input returns an
 empty string. Negative durations are formatted from their magnitude and prefixed with `"-"`. An
 optional BCP 47 locale tag (default `"en"`) controls the unit labels. Throws a `RangeError` if `ms`
-is not finite or `locale` is not a valid BCP 47 tag.
+is not finite, if its magnitude reaches 2⁵³ seconds (`2 ** 53 * 1000` ms, about 285 million years,
+the longest duration `Temporal.Duration` supports), or if `locale` is not a valid BCP 47 tag.
 
 ```ts
 import { millisecondsToString } from "@darthcav/ts-utils"
