@@ -41,6 +41,9 @@ await suite("millisecondsToString", () => {
         assert.equal(millisecondsToString(86_400_000), "1d")
     })
 
+    // The localized strings come from the ICU data bundled with Node.js. If these
+    // fail after a Node.js upgrade, check the ICU release notes before the code
+    // and update the expected strings when only the locale data changed.
     test("uses the provided German locale", () => {
         assert.equal(
             millisecondsToString(90_061_000, "de"),
