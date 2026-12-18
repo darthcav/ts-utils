@@ -23,6 +23,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `osRelease()` on macOS now skips plist keys named like an `Object.prototype` member (e.g.
   `constructor`, `hasOwnProperty`, `toString`), which previously shadowed the inherited properties
   on the returned object. `SystemVersion.plist` has no such keys, so real results are unchanged.
+- `package.json` declares `"sideEffects": false`, so bundlers can drop the utilities a consumer does
+  not import.
 
 ## [1.0.4] - 2026-12-17
 
