@@ -17,6 +17,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The `RangeError` messages of `monitorMemory` (`hours`) and `main` (`monitorMemoryHours`) state the
   valid range readably, as `between 1/60 (1 minute) and about 596.52 (2^31 - 1 ms)`, instead of
   `between 0.016666666666666666 and 596.5232352777778 (…)`.
+- The `isRuntimeObject` JSDoc and the README state that any object with a `Symbol.toStringTag` or
+  `Symbol.iterator` property is rejected, even an object literal; tests pin it. The behavior is
+  unchanged.
 
 ## [1.0.4] - 2026-12-17
 

@@ -181,8 +181,9 @@ Narrow `unknown` values (e.g. parsed JSON) without type assertions:
 
 A runtime object is a plain object (an object literal, a `JSON.parse` result, or an
 `Object.create(null)` object); arrays, class instances, and built-ins such as `Date` or `Map` are
-rejected. Keys are not sanitized: an own `__proto__` or `constructor` key from untrusted JSON is
-kept, so guard against those keys before merging the value into other objects.
+rejected, and so is any object with a `Symbol.toStringTag` or `Symbol.iterator` property, even an
+object literal. Keys are not sanitized: an own `__proto__` or `constructor` key from untrusted JSON
+is kept, so guard against those keys before merging the value into other objects.
 
 ```ts
 import {
