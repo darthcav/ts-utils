@@ -97,14 +97,28 @@ await suite("portable core entry point", () => {
     const VALUE_IMPORT =
         /^\s*(?:import|export)\s+(?!type\b)(?:[^"';]*?\sfrom\s+)?["']([^"']+)["']/gm
 
+    /**
+     * Matches dynamic imports with a string literal specifier. A computed
+     * specifier (e.g. `import(name)`) cannot be resolved statically and is not
+     * detected.
+     */
+    const DYNAMIC_IMPORT = /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g
+
+    /** Lists the runtime import specifiers of a module's source text. */
+    const importSpecifiers = (source: string): string[] =>
+        [VALUE_IMPORT, DYNAMIC_IMPORT].flatMap((pattern) =>
+            source
+                .matchAll(pattern)
+                .map(([, specifier = ""]) => specifier)
+                .toArray(),
+        )
+
     /** Collects the runtime import graph of a source module. */
     const runtimeImports = (
         file: string,
         seen = new Set<string>(),
     ): Set<string> => {
-        for (const [, specifier = ""] of readFileSync(file, "utf-8").matchAll(
-            VALUE_IMPORT,
-        )) {
+        for (const specifier of importSpecifiers(readFileSync(file, "utf-8"))) {
             if (specifier.startsWith(".")) {
                 const target = resolve(dirname(file), specifier)
                 if (!seen.has(target)) {
@@ -122,6 +136,20 @@ await suite("portable core entry point", () => {
         const graph = runtimeImports(resolve(srcDir, "node/index.ts"))
         assert.ok(graph.has("node:process"))
         assert.ok(graph.has("@logtape/logtape"))
+    })
+
+    test("the import scan finds dynamic imports and skips type-only ones (sanity check)", () => {
+        const source = [
+            'import type { Logger } from "@logtape/logtape"',
+            'const fs = await import("node:fs")',
+            "const os = await import( 'node:os' )",
+            'export { noop } from "./noop.ts"',
+        ].join("\n")
+        assert.deepEqual(importSpecifiers(source).toSorted(), [
+            "./noop.ts",
+            "node:fs",
+            "node:os",
+        ])
     })
 
     test("imports no Node.js built-ins or packages at runtime", () => {
