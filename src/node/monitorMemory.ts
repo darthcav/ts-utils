@@ -11,10 +11,11 @@ const MIN_DELAY_MS = 60 * 1_000
 const HOUR_MS = 60 * 60 * 1_000
 
 /**
- * The valid range of a reporting interval in hours, for error messages.
- * Internal, like {@link isValidHours}.
+ * The valid range of a reporting interval in hours, for error messages:
+ * `"between 1/60 (1 minute) and about 596.52 (2^31 - 1 ms)"`. Internal, like
+ * {@link isValidHours}.
  */
-export const HOURS_RANGE: string = `between ${MIN_DELAY_MS / HOUR_MS} and ${MAX_DELAY_MS / HOUR_MS} (1 minute to 2^31 - 1 ms)`
+export const HOURS_RANGE: string = `between 1/60 (1 minute) and about ${(MAX_DELAY_MS / HOUR_MS).toFixed(2)} (2^31 - 1 ms)`
 
 /**
  * Whether `hours` is a valid reporting interval ({@link HOURS_RANGE}).
@@ -48,7 +49,7 @@ export function isValidHours(hours: unknown): hours is number {
  * @param logger - Logger whose `"monitorMemory"` child emits the memory
  *   reports.
  * @param hours - Interval between reports in hours, from `1 / 60` (one
- *   minute) to about `596.5` (2³¹ − 1 ms). Defaults to `24`.
+ *   minute) to about `596.52` (2³¹ − 1 ms). Defaults to `24`.
  * @returns A function that stops the monitoring. Calling it more than once is
  *   harmless.
  * @throws {RangeError} If `hours` is not finite or out of that range.

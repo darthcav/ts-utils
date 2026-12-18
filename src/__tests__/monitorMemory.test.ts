@@ -138,6 +138,14 @@ await suite("monitorMemory", () => {
         assert.equal(setIntervalMock.mock.calls.length, 0)
     })
 
+    test("states the valid range in readable units", () => {
+        assert.throws(() => monitorMemory(logger, 0), {
+            name: "RangeError",
+            message:
+                'monitorMemory: "hours" must be a finite number between 1/60 (1 minute) and about 596.52 (2^31 - 1 ms), received 0',
+        })
+    })
+
     test("accepts the boundary intervals", () => {
         monitorMemory(logger, 1 / 60)
         monitorMemory(logger, 2_147_483_647 / 3_600_000)

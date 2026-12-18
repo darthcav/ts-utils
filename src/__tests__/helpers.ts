@@ -48,3 +48,18 @@ export function fakeReadFileSync(
         throw Object.assign(new Error(`${code}: ${path}`), { code })
     }
 }
+
+/**
+ * Wraps `<key>`/value entries in a property list document with the XML
+ * declaration and DOCTYPE of a real `SystemVersion.plist`.
+ */
+export function plist(entries: string): string {
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+${entries}
+</dict>
+</plist>
+`
+}

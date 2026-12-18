@@ -97,7 +97,7 @@ const logger = await getConsoleLogger("my-app", "debug")
 
 Starts a periodic interval that logs process uptime and memory usage (in bytes) through a
 `"monitorMemory"` child category of the given logger. The interval defaults to every 24 hours and
-must be between one minute (`1 / 60`) and about 596.5 hours (2³¹ − 1 ms, the longest delay
+must be between one minute (`1 / 60`) and about 596.52 hours (2³¹ − 1 ms, the longest delay
 `setInterval` supports); anything outside that range throws a `RangeError`.
 
 It returns a function that stops the monitoring. The timer is unreferenced, so monitoring alone does
@@ -123,7 +123,8 @@ Milliseconds are shown as their own integer component (fractional inputs are rou
 millisecond), and any zero-valued components are omitted — so a zero-millisecond input returns an
 empty string. Negative durations are formatted from their magnitude and prefixed with `"-"`. An
 optional BCP 47 locale tag (default `"en"`) controls the unit labels. Throws a `RangeError` if `ms`
-is not finite or `locale` is not a valid BCP 47 tag.
+is not finite, if its magnitude reaches 2⁵³ seconds (`2 ** 53 * 1000` ms, about 285 million years,
+the longest duration `Temporal.Duration` supports), or if `locale` is not a valid BCP 47 tag.
 
 ```ts
 import { millisecondsToString } from "@darthcav/ts-utils"
@@ -180,8 +181,9 @@ Narrow `unknown` values (e.g. parsed JSON) without type assertions:
 
 A runtime object is a plain object (an object literal, a `JSON.parse` result, or an
 `Object.create(null)` object); arrays, class instances, and built-ins such as `Date` or `Map` are
-rejected. Keys are not sanitized: an own `__proto__` or `constructor` key from untrusted JSON is
-kept, so guard against those keys before merging the value into other objects.
+rejected, and so is any object with a `Symbol.toStringTag` or `Symbol.iterator` property, even an
+object literal. Keys are not sanitized: an own `__proto__` or `constructor` key from untrusted JSON
+is kept, so guard against those keys before merging the value into other objects.
 
 ```ts
 import {
@@ -222,7 +224,8 @@ unsupported platforms or when the release file cannot be read. The normalized fi
 - On macOS, the data comes from `/System/Library/CoreServices/SystemVersion.plist`: `name` is the
   product name (`"macOS"`) and `version` the product version (e.g. `"15.1"`) — never the Darwin
   kernel version, which `os.release()` returns. The string keys of the file (e.g.
-  `ProductBuildVersion`) are also accessible by string index.
+  `ProductBuildVersion`) are also accessible by string index; keys named like an `Object.prototype`
+  member (such as `constructor`) are skipped, so they cannot shadow inherited properties.
 - On Windows, `version` is the kernel version and `name` tells Windows 11 from Windows 10 by build
   number.
 

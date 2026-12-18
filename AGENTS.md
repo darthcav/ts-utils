@@ -180,8 +180,9 @@ documents it for users. The rules below must not change by accident:
 - Test files go in `src/__tests__/` with the `*.test.ts` suffix and are named after the module they
   cover (e.g. `main.test.ts`, `main-shutdown.test.ts`, `main-process.test.ts`,
   `osRelease-macos.test.ts`, `guards.test.ts`, `index.test.ts`).
-- Shared test helpers (log rendering, `settle`, `handlerFor`, the mocked `readFileSync`) live in
-  `src/__tests__/helpers.ts`; reuse them instead of redefining them per file.
+- Shared test helpers (log rendering, `settle`, `handlerFor`, the mocked `readFileSync`, the `plist`
+  fixture builder) live in `src/__tests__/helpers.ts`; reuse them instead of redefining them per
+  file.
 - Tests import source files from `src/` directly; they do not test compiled output from `dist/` (the
   `check:exports` script covers the built entry points).
 - Test parsers and other pure helpers directly with plain inputs (e.g. `releaseParsers.test.ts`).

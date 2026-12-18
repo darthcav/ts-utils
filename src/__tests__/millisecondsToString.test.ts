@@ -41,6 +41,9 @@ await suite("millisecondsToString", () => {
         assert.equal(millisecondsToString(86_400_000), "1d")
     })
 
+    // The localized strings come from the ICU data bundled with Node.js. If these
+    // fail after a Node.js upgrade, check the ICU release notes before the code
+    // and update the expected strings when only the locale data changed.
     test("uses the provided German locale", () => {
         assert.equal(
             millisecondsToString(90_061_000, "de"),
@@ -74,6 +77,35 @@ await suite("millisecondsToString", () => {
             () => millisecondsToString(Number.NEGATIVE_INFINITY),
             RangeError,
         )
+    })
+
+    test("accepts magnitudes up to just below 2^53 seconds", () => {
+        // The largest double below 2^53 * 1000 (doubles are 1024 apart there).
+        const max = 2 ** 53 * 1_000 - 1_024
+        assert.equal(
+            millisecondsToString(max),
+            "104,249,991,374d 7h 36m 30s 976ms",
+        )
+        assert.equal(
+            millisecondsToString(-max),
+            "-104,249,991,374d 7h 36m 30s 976ms",
+        )
+    })
+
+    test("throws a library RangeError at and beyond 2^53 seconds", () => {
+        const expected = {
+            name: "RangeError",
+            message:
+                /^millisecondsToString: "ms" must be a finite number whose magnitude is below 2\^53 seconds/,
+        }
+        for (const ms of [
+            2 ** 53 * 1_000,
+            -(2 ** 53 * 1_000),
+            2 ** 63,
+            1e300,
+        ]) {
+            assert.throws(() => millisecondsToString(ms), expected)
+        }
     })
 
     test("throws a RangeError on an invalid locale", () => {
